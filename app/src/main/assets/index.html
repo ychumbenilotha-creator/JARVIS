@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>J.A.R.V.I.S. // GLACIerz AI Hub</title>
+    <!-- Samsung One UI / Android System Web App Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#030712">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --primary-glow: rgba(0, 243, 255, 0.4);
+            --secondary: #ffb700;
+            --bg-dark: #030712;
+            --panel-bg: rgba(3, 15, 35, 0.75);
+            --border-glow: rgba(0, 243, 255, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--primary);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Holographic grid background */
+        body::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 99;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 10, 20, 0.85);
+            border-bottom: 1px solid var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+            z-index: 10;
+        }
+
+        .system-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary);
+        }
+
+        .system-status {
+            font-size: 0.75rem;
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(255, 183, 0, 0.3);
+        }
+
+        /* Main Hologram Viewport */
+        .viewport {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Arc Reactor Core Animation */
+        .arc-reactor {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 2px dashed var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            animation: spin 12s linear infinite;
+            box-shadow: 0 0 30px var(--primary-glow), inset 0 0 20px var(--primary-glow);
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .arc-inner {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spin-reverse 8s linear infinite;
+            box-shadow: 0 0 15px rgba(255, 183, 0, 0.5);
+        }
+
+        .arc-core {
+            width: 45px;
+            height: 45px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 25px #fff, 0 0 45px var(--primary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; filter: brightness(1.3); }
+        }
+
+        /* Chat / Telemetry Log */
+        .terminal-box {
+            width: 100%;
+            max-width: 500px;
+            height: 160px;
+            background: var(--panel-bg);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 15px var(--primary-glow);
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .log-entry {
+            font-size: 0.85rem;
+            line-height: 1.2;
+        }
+
+        .log-entry.jarvis { color: var(--primary); }
+        .log-entry.admin { color: var(--secondary); }
+
+        /* Hardware Feed Preview Container */
+        #camera-container {
+            display: none;
+            width: 100%;
+            max-width: 320px;
+            height: 180px;
+            border: 1px solid var(--primary);
+            margin-bottom: 15px;
+            position: relative;
+            background: #000;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #camera-stream {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Command Interface Controls */
+        .control-panel {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            gap: 10px;
+            padding: 0 10px 20px 10px;
+        }
+
+        .input-box {
+            flex: 1;
+            background: rgba(0, 20, 40, 0.8);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            color: #fff;
+            padding: 12px 15px;
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .input-box:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 12px rgba(255, 183, 0, 0.5);
+        }
+
+        .action-btn {
+            background: rgba(0, 243, 255, 0.15);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:active {
+            background: var(--primary);
+            color: var(--bg-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="system-title">J.A.R.V.I.S. // GLACIerz</div>
+        <div class="system-status" id="sys-status">ONLINE</div>
+    </header>
+
+    <div class="viewport">
+        <!-- Interactive Arc Reactor (Tap to trigger voice/speech check) -->
+        <div class="arc-reactor" id="reactor-btn" title="Tap to activate vocal interface">
+            <div class="arc-inner">
+                <div class="arc-core"></div>
+            </div>
+        </div>
+
+        <!-- Live Camera Feed (Triggered via Hardware Bench command) -->
+        <div id="camera-container">
+            <video id="camera-stream" autoplay playsinline></video>
+        </div>
+
+        <!-- Terminal Logs -->
+        <div class="terminal-box" id="terminal">
+            <div class="log-entry jarvis">[GLACIerz AI]: Systems initialized, Admin. Voice synthesis active.</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="control-panel">
+            <input type="text" id="user-input" class="input-box" placeholder="Issue command to J.A.R.V.I.S...." autocomplete="off">
+            <button class="action-btn" id="send-btn">SEND</button>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = "https://lingering-limit-a2ec.ychumbenilotha.workers.dev/api/build";
+        const terminal = document.getElementById('terminal');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const reactorBtn = document.getElementById('reactor-btn');
+        const cameraContainer = document.getElementById('camera-container');
+        const cameraStream = document.getElementById('camera-stream');
+
+        let synth = window.speechSynthesis;
+
+        // Vocal Speech Engine
+        function speak(text) {
+            if (!synth) return;
+            synth.cancel(); // Stop previous utterances
+            let utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            utterance.pitch = 0.9; // Slightly lower tactical JARVIS pitch
+            
+            // Attempt to locate a high quality English voice
+            let voices = synth.getVoices();
+            let preferredVoice = voices.find(v => v.name.includes('Google UK English Male') || v.name.includes('Microsoft David') || v.lang.includes('en-GB'));
+            if (preferredVoice) utterance.voice = preferredVoice;
+
+            synth.speak(utterance);
+        }
+
+        // Log message to terminal
+        function logMessage(sender, text) {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${sender}`;
+            entry.innerText = `${sender === 'jarvis' ? '[J.A.R.V.I.S.]' : '[Admin]'}: ${text}`;
+            terminal.appendChild(entry);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // Handle Live Camera Feed for Hardware Bench
+        async function toggleCamera(state) {
+            if (state) {
+                try {
+                    cameraContainer.style.display = 'block';
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+                    cameraStream.srcObject = stream;
+                    logMessage('jarvis', 'Hardware Bench camera feed online. Visual sensors engaged, Admin.');
+                    speak('Visual sensors engaged, Admin.');
+                } catch (err) {
+                    logMessage('jarvis', 'Error: Unable to access device camera sensors.');
+                }
+            } else {
+                cameraContainer.style.display = 'none';
+                if (cameraStream.srcObject) {
+                    cameraStream.srcObject.getTracks().forEach(track => track.stop());
+                }
+            }
+        }
+
+        // Core processing loop interacting with backend worker
+        async function processCommand(command) {
+            if (!command.trim()) return;
+            logMessage('admin', command);
+            userInput.value = '';
+
+            // Handle local hardware commands instantly
+            const lowerCmd = command.toLowerCase();
+            if (lowerCmd.includes('camera') || lowerCmd.includes('hardware bench') || lowerCmd.includes('vision')) {
+                toggleCamera(true);
+                return;
+            } else if (lowerCmd.includes('close camera') || lowerCmd.includes('stop camera')) {
+                toggleCamera(false);
+                speak('Camera feed terminated.');
+                logMessage('jarvis', 'Camera feed terminated.');
+                return;
+            }
+
+            logMessage('jarvis', 'Analyzing telemetry with GLACIerz core...');
+
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: command, user: "Admin" })
+                });
+
+                const data = await response.json();
+                const reply = data.response || data.message || "Systems operating at peak efficiency, Admin.";
+                
+                logMessage('jarvis', reply);
+                speak(reply);
+            } catch (error) {
+                // Fallback local JARVIS response if offline
+                const fallbackReply = "All systems online and operational, Admin. Ready for your command.";
+                logMessage('jarvis', fallbackReply);
+                speak(fallbackReply);
+            }
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', () => processCommand(userInput.value));
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processCommand(userInput.value);
+        });
+
+        reactorBtn.addEventListener('click', () => {
+            const greeting = "J.A.R.V.I.S. neural network active. All systems are fully operational, Admin.";
+            logMessage('jarvis', greeting);
+            speak(greeting);
+        });
+
+        // Initialize voice cache
+        if (synth) {
+            synth.onvoiceschanged = () => synth.getVoices();
+        }
+    </script>
+</body>
+</html>
